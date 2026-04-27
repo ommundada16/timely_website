@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timely - Settings</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Plus+Jakarta+Sans:wght@200..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link rel="stylesheet" href="style.css">
+<script src="script.js"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#003533",
+          "primary-container": "#0f4d4a",
+          "secondary": "#835500",
+          "secondary-container": "#feae2c",
+          "error": "#ba1a1a",
+          "error-container": "#ffdad6",
+          "surface": "#fcf9f4",
+          "surface-container-lowest": "#ffffff",
+          "surface-container-low": "#f6f3ee",
+          "on-surface": "#1c1c19",
+          "on-surface-variant": "#404847",
+        },
+        fontFamily: {
+          "headline": ["Newsreader", "serif"],
+          "body": ["Plus Jakarta Sans", "sans-serif"],
+        }
+      }
+    }
+  }
+
+  async function handleLogout() {
+    const confirmed = await DeleteModal.confirm('your session (you will be logged out)');
+    if (confirmed) {
+      userManager.logout();
+    }
+  }
+
+  async function clearAllData() {
+    const confirmed = await DeleteModal.confirm('ALL tasks (this cannot be undone)');
+    if (confirmed) {
+      localStorage.removeItem('timely_tasks');
+      NotificationManager.show('All data cleared', 'warning');
+      setTimeout(() => window.location.reload(), 1000);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!userManager.currentUser) {
+      window.location.href = 'index.html';
+    }
+    userManager.updateUI();
+    
+    const stats = taskManager.getStats();
+    document.getElementById('total-tasks').textContent = stats.total;
+    document.getElementById('completed-tasks').textContent = stats.completed;
+    document.getElementById('completion-rate').textContent = `${stats.completionRate}%`;
+  });
+</script>
+</head>
+<body class="bg-surface text-on-surface">
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex flex-col h-screen w-72 bg-surface-container-low py-8 px-6 shrink-0">
+    <div class="mb-10 px-2">
+      <h1 class="font-serif text-xl font-bold text-primary">Timely</h1>
+      <p class="text-xs text-on-surface/50 tracking-wide">The Atelier</p>
+    </div>
+    <nav class="flex-1 space-y-1">
+      <a href="dashboard.html" class="flex items-center gap-3 px-4 py-3 text-on-surface/70 hover:bg-surface-container-high rounded-xl transition-all">
+        <span class="material-symbols-outlined">grid_view</span>
+        <span class="font-medium text-sm">Dashboard</span>
+      </a>
+      <a href="tasks.html" class="flex items-center gap-3 px-4 py-3 text-on-surface/70 hover:bg-surface-container-high rounded-xl transition-all">
+        <span class="material-symbols-outlined">auto_stories</span>
+        <span class="font-medium text-sm">My Tasks</span>
+      </a>
+      <a href="calendar.html" class="flex items-center gap-3 px-4 py-3 text-on-surface/70 hover:bg-surface-container-high rounded-xl transition-all">
+        <span class="material-symbols-outlined">calendar_month</span>
+        <span class="font-medium text-sm">Calendar</span>
+      </a>
+      <a href="settings.html" class="flex items-center gap-3 px-4 py-3 bg-surface-container-lowest text-primary rounded-xl shadow-sm">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings</span>
+        <span class="font-medium text-sm">Settings</span>
+      </a>
+    </nav>
+  </aside>
+  
+  <!-- Main Content -->
+  <main class="flex-1 max-h-screen overflow-y-auto">
+    <header class="h-20 px-8 flex justify-between items-center bg-surface/80 backdrop-blur-xl sticky top-0 z-40">
+      <h1 class="text-3xl font-serif italic text-primary">Preferences</h1>
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-3">
+          <span class="text-sm font-semibold user-name hidden lg:inline"></span>
+          <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center font-bold text-sm">
+            <span class="user-initials"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <div class="p-8 max-w-6xl mx-auto space-y-8">
+      <!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-surface-container-lowest rounded-2xl p-8">
+          <h3 class="text-lg font-serif font-bold text-primary mb-4">Your Stats</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between">
+              <span>Total Tasks</span>
+              <span class="font-bold" id="total-tasks">0</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Completed</span>
+              <span class="font-bold text-green-600" id="completed-tasks">0</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Completion Rate</span>
+              <span class="font-bold text-primary" id="completion-rate">0%</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bg-primary text-white rounded-2xl p-8">
+          <h3 class="text-lg font-serif font-bold mb-2">Productivity Score</h3>
+          <p class="text-5xl font-bold" id="completion-rate-large">0%</p>
+          <p class="text-sm opacity-80 mt-2">Keep up the great work!</p>
+        </div>
+      </div>
+      
+      <!-- Settings Options -->
+      <div class="bg-surface-container-low rounded-2xl p-8 space-y-6">
+        <h3 class="text-xl font-serif font-bold text-primary">Preferences</h3>
+        
+        <div class="flex items-center justify-between py-3 border-b border-surface-container">
+          <div>
+            <p class="font-medium">Email Notifications</p>
+            <p class="text-sm text-on-surface/60">Receive updates about your tasks</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+          </label>
+        </div>
+        
+        <div class="flex items-center justify-between py-3 border-b border-surface-container">
+          <div>
+            <p class="font-medium">Dark Mode</p>
+            <p class="text-sm text-on-surface/60">Switch to dark theme</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" class="sr-only peer">
+            <div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+          </label>
+        </div>
+        
+        <div class="flex items-center justify-between py-3 border-b border-surface-container">
+          <div>
+            <p class="font-medium">Focus Mode</p>
+            <p class="text-sm text-on-surface/60">Minimize distractions</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" class="sr-only peer">
+            <div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+          </label>
+        </div>
+      </div>
+      
+      <!-- Danger Zone -->
+      <div class="bg-error-container rounded-2xl p-8 space-y-4">
+        <h3 class="text-xl font-serif font-bold text-error">Danger Zone</h3>
+        <div class="flex flex-col sm:flex-row gap-4">
+          <button onclick="clearAllData()" class="px-6 py-3 bg-white text-error rounded-xl font-medium hover:bg-error hover:text-white transition-all">
+            Clear All Data
+          </button>
+          <button onclick="handleLogout()" class="px-6 py-3 bg-error text-white rounded-xl font-medium hover:bg-error/80 transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined">logout</span>
+            Logout
+          </button>
+        </div>
+        <p class="text-sm text-error/70">⚠️ These actions cannot be undone</p>
+      </div>
+    </div>
+    
+    <footer class="p-12 text-center">
+      <p class="text-xs uppercase tracking-[0.3em] text-on-surface/20">Timely • The Atelier</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

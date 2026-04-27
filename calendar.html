@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timely - Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Plus+Jakarta+Sans:wght@200..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link rel="stylesheet" href="style.css">
+<script src="script.js"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#003533",
+          "primary-container": "#0f4d4a",
+          "secondary": "#835500",
+          "secondary-container": "#feae2c",
+          "surface": "#fcf9f4",
+          "surface-container-lowest": "#ffffff",
+          "surface-container-low": "#f6f3ee",
+          "on-surface": "#1c1c19",
+          "on-surface-variant": "#404847",
+        },
+        fontFamily: {
+          "headline": ["Newsreader", "serif"],
+          "body": ["Plus Jakarta Sans", "sans-serif"],
+        }
+      }
+    }
+  }
+
+  let currentDate = new Date();
+  let currentMonth = currentDate.getMonth();
+  let currentYear = currentDate.getFullYear();
+
+  function renderCalendar() {
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const today = new Date();
+    
+    document.getElementById('month-year').textContent = `${currentDate.toLocaleString('default', { month: 'long' })} ${currentYear}`;
+    
+    let calendarHTML = '';
+    let day = 1;
+    
+    // Previous month days
+    for (let i = 0; i < firstDay; i++) {
+      calendarHTML += `<div class="p-3 text-on-surface/20 bg-surface-container-low/30 rounded-lg"></div>`;
+    }
+    
+    // Current month days
+    for (let d = 1; d <= daysInMonth; d++) {
+      const isToday = d === today.getDate() && currentMonth === today.getMonth() && currentYear === today.getFullYear();
+      const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const dayTasks = taskManager.getTasksByDate(dateStr);
+      
+      calendarHTML += `
+        <div class="p-3 min-h-[100px] bg-surface-container-lowest rounded-lg shadow-sm hover:shadow-md transition-all ${isToday ? 'ring-2 ring-primary' : ''}">
+          <span class="text-sm font-semibold ${isToday ? 'text-primary' : 'text-on-surface'}">${d}</span>
+          ${dayTasks.slice(0, 2).map(task => `
+            <div class="mt-1 p-1 bg-primary/10 rounded text-xs truncate">${task.name}</div>
+          `).join('')}
+          ${dayTasks.length > 2 ? `<div class="mt-1 text-xs text-on-surface/40">+${dayTasks.length - 2} more</div>` : ''}
+        </div>
+      `;
+    }
+    
+    document.getElementById('calendar-grid').innerHTML = calendarHTML;
+    renderUpcomingTasks();
+  }
+  
+  function renderUpcomingTasks() {
+    const upcoming = taskManager.tasks.filter(t => !t.completed).slice(0, 5);
+    document.getElementById('upcoming-tasks').innerHTML = upcoming.map(task => `
+      <div class="p-4 bg-surface-container-lowest rounded-xl border-l-4 border-primary">
+        <p class="font-semibold text-sm">${task.name}</p>
+        <p class="text-xs text-on-surface/60 mt-1">${new Date(task.deadline).toLocaleDateString()}</p>
+      </div>
+    `).join('');
+  }
+  
+  function prevMonth() {
+    currentMonth--;
+    if (currentMonth < 0) {
+      currentMonth = 11;
+      currentYear--;
+    }
+    currentDate = new Date(currentYear, currentMonth);
+    renderCalendar();
+  }
+  
+  function nextMonth() {
+    currentMonth++;
+    if (currentMonth > 11) {
+      currentMonth = 0;
+      currentYear++;
+    }
+    currentDate = new Date(currentYear, currentMonth);
+    renderCalendar();
+  }
+  
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!userManager.currentUser) {
+      window.location.href = 'index.html';
+    }
+    userManager.updateUI();
+    renderCalendar();
+  });
+</script>
+</head>
+<body class="bg-surface text-on-surface flex min-h-screen overflow-hidden">
+  <!-- Sidebar -->
+  <aside class="hidden md:flex flex-col h-screen w-72 bg-surface-container-low py-8 px-6 shrink-0">
+    <div class="mb-10 px-2">
+      <h1 class="font-serif text-xl font-bold text-primary">Timely</h1>
+      <p class="text-xs text-on-surface/50 tracking-wide">The Atelier</p>
+    </div>
+    <nav class="flex-1 space-y-1">
+      <a href="dashboard.html" class="flex items-center gap-3 px-4 py-3 text-on-surface/70 hover:bg-surface-container-high rounded-xl transition-all">
+        <span class="material-symbols-outlined">grid_view</span>
+        <span class="font-medium text-sm">Dashboard</span>
+      </a>
+      <a href="tasks.html" class="flex items-center gap-3 px-4 py-3 text-on-surface/70 hover:bg-surface-container-high rounded-xl transition-all">
+        <span class="material-symbols-outlined">auto_stories</span>
+        <span class="font-medium text-sm">My Tasks</span>
+      </a>
+      <a href="calendar.html" class="flex items-center gap-3 px-4 py-3 bg-surface-container-lowest text-primary rounded-xl shadow-sm">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">calendar_month</span>
+        <span class="font-medium text-sm">Calendar</span>
+      </a>
+      <a href="settings.html" class="flex items-center gap-3 px-4 py-3 text-on-surface/70 hover:bg-surface-container-high rounded-xl transition-all">
+        <span class="material-symbols-outlined">settings</span>
+        <span class="font-medium text-sm">Settings</span>
+      </a>
+    </nav>
+  </aside>
+  
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col overflow-y-auto">
+    <header class="flex justify-between items-center h-20 px-8 bg-surface/80 backdrop-blur-xl sticky top-0 z-40">
+      <div class="flex items-center gap-4">
+        <h2 id="month-year" class="text-3xl font-serif italic text-primary"></h2>
+        <div class="flex gap-1">
+          <button class="p-2 hover:bg-surface-container-high rounded-full" onclick="prevMonth()">←</button>
+          <button class="p-2 hover:bg-surface-container-high rounded-full" onclick="nextMonth()">→</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-3">
+          <span class="text-sm font-semibold user-name hidden lg:inline"></span>
+          <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center font-bold text-sm">
+            <span class="user-initials"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <div class="flex-1 flex gap-8 p-8">
+      <!-- Calendar Grid -->
+      <div class="flex-1">
+        <div class="grid grid-cols-7 gap-3 mb-2">
+          <div class="text-center text-xs font-bold text-on-surface/60">Sun</div>
+          <div class="text-center text-xs font-bold text-on-surface/60">Mon</div>
+          <div class="text-center text-xs font-bold text-on-surface/60">Tue</div>
+          <div class="text-center text-xs font-bold text-on-surface/60">Wed</div>
+          <div class="text-center text-xs font-bold text-on-surface/60">Thu</div>
+          <div class="text-center text-xs font-bold text-on-surface/60">Fri</div>
+          <div class="text-center text-xs font-bold text-on-surface/60">Sat</div>
+        </div>
+        <div id="calendar-grid" class="grid grid-cols-7 gap-3"></div>
+      </div>
+      
+      <!-- Upcoming Sidebar -->
+      <aside class="w-80 space-y-6">
+        <div class="bg-primary p-6 rounded-2xl text-white">
+          <h3 class="text-sm font-bold uppercase tracking-wider opacity-80 mb-4">Upcoming Tasks</h3>
+          <div id="upcoming-tasks" class="space-y-3"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
